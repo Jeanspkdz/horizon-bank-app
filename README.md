@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Horizon Bank
 
-## Getting Started
+Horizon Bank is a personal banking dashboard built with Next.js. It lets users connect external bank accounts, view balances and transactions, and initiate account transfers from one place.
 
-First, run the development server:
+## Features
+
+- Email-based sign up and sign in
+- Dashboard with account balances and recent transactions
+- Bank account linking through Plaid
+- Linked-bank management
+- Transaction history with category breakdowns
+- Payment transfers powered by Dwolla
+- Appwrite-backed user and account data
+- Sentry error monitoring in production
+
+## Tech stack
+
+- Next.js 15 with the App Router
+- React 19 and TypeScript
+- Tailwind CSS 4
+- Appwrite for application data and authentication support
+- Plaid for bank connections
+- Dwolla for transfers
+- Radix UI, Recharts, React Hook Form, and Zod
+
+## Requirements
+
+- Node.js 20 or newer
+- pnpm
+- Appwrite, Plaid, and Dwolla credentials for connected-bank and transfer features
+
+## Getting started
+
+Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a local environment file:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If `.env.example` is not present in your checkout, create `.env` manually with the variables listed below. Never commit secrets or your local `.env` file.
 
-## Learn More
+Start the development server:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment variables
 
-## Deploy on Vercel
+The application reads these values from `.env`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_APPWRITE_ENDPOINT` | Appwrite API endpoint |
+| `NEXT_PUBLIC_APPWRITE_PROJECT` | Appwrite project ID |
+| `NEXT_APPWRITE_KEY` | Appwrite server API key |
+| `PLAID_CLIENT_ID` | Plaid client ID |
+| `PLAID_SECRET` | Plaid secret |
+| `SENTRY_AUTH_TOKEN` | Optional token used for Sentry build integration |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Configure the corresponding Appwrite database, collections, Plaid environment, and Dwolla settings before testing live bank linking or transfers. Keep all server-only credentials private.
+
+## Available scripts
+
+```bash
+pnpm dev      # Start the development server
+pnpm build    # Create a production build
+pnpm start    # Run the production build
+pnpm lint     # Run ESLint
+```
+
+## Application routes
+
+- `/sign-in` — sign in
+- `/sign-up` — create an account
+- `/` — banking dashboard
+- `/my-banks` — manage linked banks
+- `/payment-transfer` — create a transfer
+- `/transaction-history` — review transactions
+
+## Project structure
+
+```text
+src/
+├── app/       # Routes, layouts, global styles, and instrumentation
+└── modules/   # Feature modules, server actions, components, schemas, and utilities
+```
+
+Feature code is organized by domain under `src/modules`, including authentication, bank connections, bank accounts, transactions, transfers, and shared core components.
+
+## Deployment
+
+Build and run the production application with:
+
+```bash
+pnpm build
+pnpm start
+```
+
+Set the required environment variables in the deployment platform. For production deployments, also configure Sentry and use production credentials for each banking provider.
