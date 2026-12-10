@@ -14,9 +14,6 @@ async function TransactionHistoryPage() {
 
   const bankAccountsPromise =  getBankAccountsByUser({
     userId: user.data.id,
-    include: {
-      bankConnection: true
-    }
   });
 
   return (

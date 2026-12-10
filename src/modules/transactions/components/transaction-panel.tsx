@@ -4,7 +4,6 @@ import { Heading } from "@/modules/core/components/heading";
 import { use, useEffect, useState } from "react";
 
 import { BankAccount } from "@/modules/bankAccounts/types";
-import { BankConnection } from "@/modules/bankConnection/types";
 import { SummaryCard } from "@/modules/transactions/components/summary-card";
 import { BankCardSelect } from "../../core/components/bank-card-select";
 import {
@@ -15,9 +14,7 @@ import { TransactionTableSkeleton } from "./transaction-table/transaction-table-
 import { TransactionsTable } from "./transaction-table";
 
 interface TransactionPanelProps {
-  bankAccountsPromise: Promise<
-    (BankAccount & { bankConnection: BankConnection })[]
-  >;
+  bankAccountsPromise: Promise<BankAccount[]>;
 }
 
 export const TransactionPanel = ({
@@ -25,53 +22,36 @@ export const TransactionPanel = ({
 }: TransactionPanelProps) => {
   const bankAccounts = use(bankAccountsPromise);
   
-  const [bankAccountId, setBankAccountId] = useState(bankAccounts[0].id);
+  const [bankAccountId, setBankAccountId] = useState(bankAccounts[0]?.id ?? "");
 
   const selectedBankAccount = bankAccounts.find(
     (bankAccount) => bankAccount.id === bankAccountId
   );
 
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const totalBalance = transactions.reduce((acc, current) => {
-      return acc + current.amount
-  }, 0)
-
-  // In development/sandbox, balance may not be accurate due to Plaid sandbox limitations.
-  // In production, this will reflect the real total balance.
-  console.log("TOTAL BALANCE", totalBalance);
+  const [result, setResult] = useState<{
+    accountId: string;
+    status: "loading" | "ready" | "error";
+    transactions: Transaction[];
+  } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const isLoading = !!selectedBankAccount &&
+    (result?.accountId !== selectedBankAccount.id || result.status === "loading");
+  const hasError = result?.accountId === selectedBankAccount?.id && result?.status === "error";
 
   useEffect(() => {
-    if (selectedBankAccount == null) return;
-
-    let isCancelled = false;
-
-    const fetchTransactions = async () => {
-      try {
-        setIsLoading(true);
-        if (isCancelled) return;
-        const transactions = await getBankTransactionsByAccount(
-         {
-          bankAccountId: selectedBankAccount.id
-         }
-        );
-
-        if (!isCancelled) {
-          setTransactions(transactions);
-        }
-      } catch (error) {
-        console.log("[ERR_FETCHING_TRANSACTIONS]", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTransactions();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [bankAccountId, selectedBankAccount]);
+    if (!selectedBankAccount) return;
+    let cancelled = false;
+    const accountId = selectedBankAccount.id;
+    setResult({ accountId, status: "loading", transactions: [] });
+    getBankTransactionsByAccount({ bankAccountId: accountId })
+      .then(transactions => {
+        if (!cancelled) setResult({ accountId, status: "ready", transactions });
+      })
+      .catch(() => {
+        if (!cancelled) setResult({ accountId, status: "error", transactions: [] });
+      });
+    return () => { cancelled = true; };
+  }, [selectedBankAccount, retry]);
 
   return (
     <div className="p-5">
@@ -104,8 +84,13 @@ export const TransactionPanel = ({
 
           {isLoading ? (
             <TransactionTableSkeleton />
+          ) : hasError ? (
+            <div role="alert" className="rounded-md border border-slate-200 p-4 text-sm text-slate-600">
+              Could not load transactions.
+              <button type="button" className="ml-2 font-medium text-brand-blue underline" onClick={() => setRetry(value => value + 1)}>Try again</button>
+            </div>
           ) : (
-            <TransactionsTable data={transactions} />
+            <TransactionsTable data={result?.transactions ?? []} />
           )}
         </div>
       </div>
