@@ -16,11 +16,11 @@ function SignUpPage() {
 
   useEffect(() => {
     if(!user) return
-    console.log("USER", user);
+
     
 
     const getLinkToken = async () => {
-      const response = await createLinkToken(user);
+      const response = await createLinkToken();
       if (response.success) {
         setLinkToken(response.data);
       }

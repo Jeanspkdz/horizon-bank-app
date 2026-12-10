@@ -1,3 +1,4 @@
+import { AddBankButton } from "@/modules/bankConnection/components/add-bank-button";
 import { getUserInitials } from "@/modules/auth/lib/util";
 import { BankAccount } from "@/modules/bankAccounts/types";
 import {
@@ -5,9 +6,9 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/modules/core/components/ui/avatar";
-import { Button } from "@/modules/core/components/ui/button";
+
 import { Transaction } from "@/modules/transactions/types";
-import { Plus } from "lucide-react";
+
 import { Category, CategoryCountBar } from "./category-count-bar";
 import { CreditCard } from "./credit-card";
 
@@ -57,14 +58,11 @@ export const RightSidebar = ({
           <div className="flex justify-between">
             <h2 className="font-semibold text-xl">My Banks</h2>
 
-            <Button variant={"ghost"} className="cursor-pointer text-slate-600">
-              <Plus />
-              Add Bank
-            </Button>
+            <AddBankButton />
           </div>
 
           <div className="mt-6 relative h-full">
-            <div className="z-20 w-11/12 relative">
+            {bankAccounts[0] && <div className="z-20 w-11/12 relative">
               <CreditCard
                 username={username}
                 balance={bankAccounts[0].balance}
@@ -72,9 +70,9 @@ export const RightSidebar = ({
                 name={bankAccounts[0].name}
                 className="w-full"
               />
-            </div>
+            </div>}
 
-            <div className="z-10 absolute top-[15%] left-[10%] w-11/12">
+            {bankAccounts[1] && <div className="z-10 absolute top-[15%] left-[10%] w-11/12">
               <CreditCard
                 username={username}
                 balance={bankAccounts[1].balance}
@@ -82,7 +80,7 @@ export const RightSidebar = ({
                 name={bankAccounts[1].name}
                 className="w-full"
               />
-            </div>
+            </div>}
           </div>
 
           <div className="mt-15">

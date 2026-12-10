@@ -1,15 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { getLoggedInUser } from "@/modules/auth/actions/auth";
 import { User } from "@/modules/auth/types";
 import {
   createBankAccount,
-  getBankAccountsFromPlaid,
+  getBankAccountsByUser,
 } from "@/modules/bankAccounts/actions";
+import { bankAccountIdentity } from "../lib/account-identity";
+import { getBankConnectionsByUserId } from "./bank-connection";
 import { createBankConnection } from "@/modules/bankConnection/actions/bank-connection";
 import { generateFundingSource } from "@/modules/bankConnection/actions/dwolla";
 import { plaidClient } from "@/modules/bankConnection/lib/plaid";
 import {
-  BankConnectionCreateInput,
   LinkToken
 } from "@/modules/bankConnection/types";
 import { DefaultError, toResponseError } from "@/modules/core/errors";
@@ -55,9 +58,10 @@ export async function createLinkTokenForUpdateMode(
   }
 }
 
-export async function createLinkToken(
-  user: User
-): Promise<Response<LinkToken>> {
+export async function createLinkToken(): Promise<Response<LinkToken>> {
+  const session = await getLoggedInUser();
+  if (!session.success) return session;
+  const user = session.data;
   const request = {
     client_name: `${user.firstName} ${user.lastName}`,
     language: "en",
@@ -142,41 +146,79 @@ export async function createProcessorToken({
 
 interface SetUpBankAccountIntegrationRequest {
   publicToken: string;
-  user: User;
 }
 export async function setUpBankAccountIntegration({
   publicToken,
-  user,
 }: SetUpBankAccountIntegrationRequest): Promise<Response<null>> {
+  let step = "authenticate";
   try {
+    const session = await getLoggedInUser();
+    if (!session.success) return session;
+    const user = session.data;
+    if (!publicToken?.trim()) throw new DefaultError("Missing bank linking token");
+    step = "exchange bank token";
     const { accessToken, itemId } = await exchangePublicToken({ publicToken });
 
-    // Store Bank Account in Appwrite DB
-    const bank: BankConnectionCreateInput = {
-      userId: user.id,
-      accessToken, // Plaid
-      itemId: itemId, // Plaid
-    };
-    const bankConnectionCreated = await createBankConnection(bank);
-    console.log("BANK CONNECTION CREATED");
+    step = "retrieve bank accounts";
+    const auth = (await plaidClient.authGet({ access_token: accessToken })).data;
+    const accounts = auth.accounts.filter(
+      (account) => account.type === "depository" && (account.subtype === "checking" || account.subtype === "savings")
+    );
+    if (!accounts.length) throw new DefaultError("Select a checking or savings account");
 
-    const accounts = await getBankAccountsFromPlaid(accessToken);
+    const existingAccounts = await getBankAccountsByUser({ userId: user.id });
+    const connections = await getBankConnectionsByUserId({ userId: user.id });
+    const identities = new Set<string>();
+    for (const connection of connections) {
+      const linkedAccounts = existingAccounts.filter((account) => account.bankConnectionId === connection.id);
+      if (!linkedAccounts.length) continue;
+      const existingAuth = (await plaidClient.authGet({ access_token: connection.accessToken })).data;
+      for (const number of existingAuth.numbers.ach) {
+        if (linkedAccounts.some((account) => account.externalAccountId === number.account_id)) {
+          identities.add(bankAccountIdentity(number.account, number.routing));
+        }
+      }
+    }
+    const pendingAccounts: Array<{ account: (typeof accounts)[number]; fundingSourceUrl: string }> = [];
 
     for (const account of accounts) {
+      const number = auth.numbers.ach.find((number) => number.account_id === account.account_id);
+      const identity = number ? bankAccountIdentity(number.account, number.routing) : undefined;
+      if (identity && identities.has(identity)) continue;
+      if (existingAccounts.some((existing) => existing.externalAccountId === account.account_id)) continue;
       //Create processor token
+      step = "create payment processor token";
       const processorToken = await createProcessorToken({
         accessToken,
         accountId: account.account_id,
       });
 
       // Represents a bank account linked to a customer, used as a source or destination for transactions.
+      step = "create Dwolla funding source";
       const fundingSourceUrl = await generateFundingSource({
         customerId: user.dwollaCustomerUrl.split("/").pop() as string,
         processorToken,
         bankName: account.name,
+        type: account.subtype as "checking" | "savings",
       });
 
+      if (existingAccounts.some((existing) => existing.fundingSourceUrl === fundingSourceUrl) ||
+          pendingAccounts.some((pending) => pending.fundingSourceUrl === fundingSourceUrl)) continue;
+      pendingAccounts.push({ account, fundingSourceUrl });
+      if (identity) identities.add(identity);
+    }
+
+    if (!pendingAccounts.length) {
+      return {
+        success: false,
+        error: toResponseError(new DefaultError("These bank accounts are already connected.")),
+      };
+    }
+    step = "save bank connection";
+    const bankConnectionCreated = await createBankConnection({ userId: user.id, accessToken, itemId });
+    for (const { account, fundingSourceUrl } of pendingAccounts) {
       //Store in Appwrite DB
+      step = "save bank account";
       await createBankAccount({
         name: account.name,
         officialName: account.official_name ?? account.name,
@@ -189,16 +231,17 @@ export async function setUpBankAccountIntegration({
       });
     }
 
+    revalidatePath("/", "layout");
     return {
       success: true,
       data: null,
     };
   } catch (error) {
-    console.log("[ERR_SETTING_UP_ACCOUNT]", error);
+    console.error("[ERR_SETTING_UP_ACCOUNT]", { step, message: error instanceof Error ? error.message : "Unknown error" });
 
     return {
       success: false,
-      error: toResponseError(new DefaultError("Something went wrong")),
+      error: toResponseError(new DefaultError(`Could not ${step}. Please try again.`)),
     };
   }
 }

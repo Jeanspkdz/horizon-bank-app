@@ -15,13 +15,13 @@ interface ConnectBankPanel {
   linkToken: string;
 }
 
-export const ConnectBankPanel = ({ user, linkToken }: ConnectBankPanel) => {
+export const ConnectBankPanel = ({ linkToken }: ConnectBankPanel) => {
   const config: PlaidLinkOptions = {
     onSuccess: async (public_token) => {
       // SetUp BankAccount
       const response = await setUpBankAccountIntegration({
         publicToken: public_token,
-        user,
+
       });
 
       if (response.success) {

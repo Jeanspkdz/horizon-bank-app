@@ -3,7 +3,6 @@ import { getBankAccountsByUser } from "@/modules/bankAccounts/actions";
 import { Heading } from "@/modules/core/components/heading";
 import { RightSidebar } from "@/modules/core/components/right-sidebar";
 import { getBankTransactionsByAccount } from "@/modules/transactions/actions";
-import { Transaction } from "@/modules/transactions/types";
 import { TransactionsTab } from "./transactions-tab";
 import { DoughnutChart } from "./doughnut-chart";
 import { redirect } from "next/navigation";
@@ -35,11 +34,6 @@ export const HomePanel = async () => {
   );
   const transactionsFlatted = transactions.flat(1);
   
-  const transactionsGrouped = Object.groupBy(
-    transactionsFlatted,
-    (tr) => tr.bankAccount.name
-  ) as Record<string, Transaction[]>;
-
   return (
     <div className="flex">
       <div className="w-full p-5">
@@ -62,7 +56,8 @@ export const HomePanel = async () => {
 
         <div className="mt-8 max-w-full">
           <TransactionsTab
-            transactions={transactionsGrouped}
+            bankAccounts={bankAccounts}
+            transactions={transactionsFlatted}
           />
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use server";
 
+import { createHash } from "node:crypto";
+
 import {
   BankAccount,
   BankAccountCreateInput,
@@ -20,7 +22,7 @@ import {
   ModelQueryFilters,
   Response,
 } from "@/modules/core/types";
-import { ID, Query } from "node-appwrite";
+import { Query } from "node-appwrite";
 import { mapToBankAccount } from "../mappers";
 import { isPlaidError } from "@/modules/core/lib/plaid";
 
@@ -180,7 +182,7 @@ export async function createBankAccount(bankAccount: BankAccountCreateInput) {
     await tableDB.createRow({
       databaseId: APPWRITE_DB,
       tableId: APPWRITE_BANK_ACCOUNT_COLLECTION,
-      rowId: ID.unique(),
+      rowId: createHash("sha256").update(bankAccount.fundingSourceUrl).digest("hex").slice(0, 32),
       data: { ...bankAccount, shareableId: crypto.randomUUID() },
     });
   } catch (error) {

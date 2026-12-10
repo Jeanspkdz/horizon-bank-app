@@ -38,7 +38,7 @@ interface CreateExchangeOptions {
   processorToken: string;
 }
 const createExchange = async (options: CreateExchangeOptions) => {
-  console.log("CREATE_EXCHANGE", options);
+
 
   const response = await dwollaClient.post(
     `customers/${options.customerId}/exchanges`,
@@ -69,37 +69,50 @@ interface CreateFundingSourceOptions {
   type: "checking" | "savings";
 }
 const createFundingSource = async (options: CreateFundingSourceOptions) => {
-  const response = await dwollaClient.post(
-    `customers/${options.customerId}/funding-sources`,
-    {
-      _links: {
-        exchange: {
-          href: options.exchangeUrl,
-        },
-      },
-      bankAccountType: options.type, // "checking" or "savings"
-      name: options.fundingSourceName,
-    }
-  );
+  try {
+    const response = await dwollaClient.post(
+      `customers/${options.customerId}/funding-sources`,
+      {
+        _links: { exchange: { href: options.exchangeUrl } },
+        bankAccountType: options.type,
+        name: options.fundingSourceName,
+      }
+    );
+    const location = response.headers.get("location");
+    if (!location) throw new Error("Funding source location header is missing.");
+    return location;
+  } catch (error) {
+    const body = (error as { body?: { code?: string; _links?: { about?: { href?: string } } } })?.body;
+    const href = body?._links?.about?.href;
+    if (body?.code !== "DuplicateResource" || !href) throw error;
 
-  const location = response.headers.get("location");
-
-  if (!location) {
-    throw new Error("Funding source location header is missing.");
+    // A repeated Sandbox bank can already exist in Dwolla. Only reuse a
+    // source returned by this customer's funding-source collection.
+    const response = await dwollaClient.get(`customers/${options.customerId}/funding-sources`);
+    const sources = response.body._embedded?.["funding-sources"] as Array<{
+      removed?: boolean;
+      bankAccountType?: string;
+      _links?: { self?: { href?: string } };
+    }> | undefined;
+    const existing = sources?.find((source) =>
+      source._links?.self?.href === href && !source.removed && source.bankAccountType === options.type
+    );
+    if (!existing) throw error;
+    return href;
   }
-
-  return location;
 };
 
 interface LinkBankAccountWithDwollaOptions {
   processorToken: string;
   customerId: string;
   bankName: string;
+  type: "checking" | "savings";
 }
 export async function generateFundingSource({
   processorToken,
   customerId,
   bankName,
+  type,
 }: LinkBankAccountWithDwollaOptions) {
   const exchangePartnerHref = await getExchangeHref();
   const exchangeUrl = await createExchange({
@@ -112,7 +125,7 @@ export async function generateFundingSource({
     customerId,
     exchangeUrl,
     fundingSourceName: bankName,
-    type: "checking",
+    type,
   });
 
   return fundingSourceUrl;
