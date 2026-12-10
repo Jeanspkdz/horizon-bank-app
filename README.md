@@ -9,7 +9,7 @@ Horizon Bank is a personal banking dashboard built with Next.js. It lets users c
 - Bank account linking through Plaid
 - Linked-bank management
 - Transaction history with category breakdowns
-- Payment transfers powered by Dwolla
+- Instant account transfers backed by an Appwrite ledger (simulation)
 - Appwrite-backed user and account data
 - Sentry error monitoring in production
 
@@ -20,7 +20,7 @@ Horizon Bank is a personal banking dashboard built with Next.js. It lets users c
 - Tailwind CSS 4
 - Appwrite for application data and authentication support
 - Plaid for bank connections
-- Dwolla for transfers
+- Dwolla for linked bank funding sources
 - Radix UI, Recharts, React Hook Form, and Zod
 
 ## Requirements
@@ -106,3 +106,13 @@ pnpm start
 ```
 
 Set the required environment variables in the deployment platform. For production deployments, also configure Sentry and use production credentials for each banking provider.
+
+## Transfer simulation
+
+Transfer Funds simulates transfers entirely in Appwrite. No real money moves and the transfer action does not call Dwolla or Plaid payment APIs. It supports your own linked accounts and other registered recipients using their email and account shareable ID.
+
+Each transfer atomically changes both accounts' local balance adjustments and writes a debit and credit linked to one transfer ID. Amounts are handled in cents, with a USD 5 minimum. Retrying the same request cannot apply it twice. Plaid balances remain the baseline; local adjustments are added for display and retained across synchronization. Imported history is preserved. Transfer notes appear in the history.
+
+Set up optional columns and the private `local_transfers` table with `node --env-file=.env scripts/setup-local-transfers.cjs`. The setup command is idempotent and waits for columns to become available. The server key needs table/column management for setup, and row/transaction access at runtime. Existing account and transaction tables are preserved. Appwrite must support TablesDB atomic transactions; unsupported servers fail the transfer instead of writing partial results.
+
+To verify: transfer USD 5 from checking to savings, check both balances and histories, reload, and verify again after Plaid synchronization. Repeat the same request ID to verify idempotency; reject insufficient funds, a mismatched recipient, and a source account not owned by the signed-in user.
