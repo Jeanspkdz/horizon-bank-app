@@ -27,6 +27,7 @@ import {
   TransactionUpdateInput,
 } from "@/modules/transactions/types";
 import { ID, Query } from "node-appwrite";
+import { getLoggedInUser } from "@/modules/auth/actions/auth";
 import { TransactionsSyncRequest } from "plaid";
 import { mapToBankTransaction } from "../mappers";
 import { cleanTransactionName } from "../utils";
@@ -269,6 +270,11 @@ export async function getBankTransactions<
 }) {
   const { tableDB } = await createAdminClient();
 
+  const session = await getLoggedInUser();
+  if (!session.success) return [];
+  const ownedAccounts = await getBankAccountsByUser({ userId: session.data.id });
+  if (!ownedAccounts.length) return [];
+  const ownershipFilter = Query.equal("bankAccountId", ownedAccounts.map(account => account.id));
   const builtQueryFilters = buildQueryFilters(queryFilters);
   const builtIncludeOptions = buildIncludeOptions(includeOptions);
   const builtPagOptions = buildPagOptions(pagOptions);
@@ -276,7 +282,7 @@ export async function getBankTransactions<
   const { rows } = await tableDB.listRows({
     databaseId: APPWRITE_DB!,
     tableId: APPWRITE_TRANSACTION_COLLECTION!,
-    queries: [...builtQueryFilters, ...builtPagOptions, builtIncludeOptions],
+    queries: [ownershipFilter, ...builtQueryFilters, Query.orderDesc("datetime"), ...builtPagOptions, builtIncludeOptions],
   });
 
   const bankTransactions = rows.map((row) =>

@@ -5,6 +5,9 @@ import { z } from "zod";
 export const Transaction = z.object({
   id: z.string(),
   amount: z.number(),
+  source: z.enum(["local", "plaid"]).nullish(),
+  transferId: z.string().nullish(),
+  note: z.string().nullish(),
   status: z.enum(["success", "pending"]),
   category: z.string(),
   merchantName: z.string(),

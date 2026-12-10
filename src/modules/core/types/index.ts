@@ -34,7 +34,7 @@ export type QueryOperators<ValueType> = ValueType extends number
   : "equal" | "notEqual";
 
 export type ModelQueryFilters<TModel extends BaseModel> = {
-  [K in keyof TModel]: QueryFilter<TModel, K>;
+  [K in keyof TModel]-?: QueryFilter<TModel, K>;
 }[keyof TModel];
 
 export type ModelPagOptions = {

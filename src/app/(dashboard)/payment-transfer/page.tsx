@@ -22,7 +22,7 @@ async function PaymentTransferPage() {
         subtitle="Please provide any specific details or notes related to the payment transfer"
       />
 
-      <TransferPanel bankAccountsPromise={bankAccountsPromise} />
+      <TransferPanel bankAccountsPromise={bankAccountsPromise} userEmail={user.email} />
     </div>
   );
 }

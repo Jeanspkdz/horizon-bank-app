@@ -18,6 +18,7 @@ export function mapToBankAccount<IOptions extends GetBankAccountsArgs["includeOp
   let normalizedDocument: Record<string, unknown> = {
     ...document,
     id: document.$id,
+    balance: Number(document.balance) + Number(document.simulationBalanceDeltaCents || 0) / 100,
   };
 
 

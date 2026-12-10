@@ -17,6 +17,7 @@ export function mapToBankTransaction<
   let normalizedDocument: Record<string, unknown> = {
     ...document,
     id: document.$id,
+    amount: document.source === "local" ? Number(document.amount) : -Number(document.amount),
   };
 
   if (include?.bankAccount) {
@@ -33,6 +34,7 @@ export function mapToBankTransaction<
       unknown
     >;
     bankAccount["id"] = bankAccount.$id;
+    bankAccount["balance"] = Number(bankAccount.balance) + Number(bankAccount.simulationBalanceDeltaCents || 0) / 100;
 
     normalizedDocument = {
       ...normalizedDocument,

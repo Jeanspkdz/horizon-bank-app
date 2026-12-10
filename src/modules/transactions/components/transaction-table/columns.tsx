@@ -33,7 +33,10 @@ export const defaultColumns = [
           </div>
         )}
 
-        <span className="max-w-[12ch] truncate" title={info.getValue()}>{info.renderValue()}</span>
+        <div className="min-w-0">
+          <span className="block max-w-[24ch] truncate" title={info.getValue()}>{info.renderValue()}</span>
+          {info.row.original.note && <span className="block max-w-[24ch] truncate text-xs text-slate-500" title={info.row.original.note}>{info.row.original.note}</span>}
+        </div>
       </div>
     ),
     id: "transaction",
