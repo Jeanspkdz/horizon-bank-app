@@ -1,3 +1,4 @@
+import { calculateAccountBalance } from "@/modules/bankAccounts/lib/balance";
 import { Models } from "node-appwrite";
 import {
   BankTransactionIncludeOptions,
@@ -34,7 +35,7 @@ export function mapToBankTransaction<
       unknown
     >;
     bankAccount["id"] = bankAccount.$id;
-    bankAccount["balance"] = Number(bankAccount.balance) + Number(bankAccount.simulationBalanceDeltaCents || 0) / 100;
+    bankAccount["balance"] = calculateAccountBalance(Number(bankAccount.balance), Number(bankAccount.simulationBalanceDeltaCents || 0));
 
     normalizedDocument = {
       ...normalizedDocument,

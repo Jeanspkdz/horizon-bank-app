@@ -1,4 +1,5 @@
 "use client";
+import { calculateTotalBalance } from "@/modules/bankAccounts/lib/balance";
 import * as React from "react";
 import { Pie, PieChart } from "recharts";
 
@@ -51,10 +52,7 @@ interface DoughnutChartProps<T extends Record<string, unknown>> {
   nameKey,
 }: DoughnutChartProps<T>) {
   const totalBalance = React.useMemo(() => {
-    return data.reduce((acc, curr) => {
-      const value = curr[dataKey] as number
-      return acc + value
-    }, 0);
+    return calculateTotalBalance(data.map(account => account[dataKey] as number));
   }, [data, dataKey]);
 
   return (

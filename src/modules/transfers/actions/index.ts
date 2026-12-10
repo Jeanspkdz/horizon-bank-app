@@ -1,4 +1,5 @@
 "use server";
+import { calculateAccountBalance } from "@/modules/bankAccounts/lib/balance";
 import { ZodError } from "zod";
 import { createHash } from "node:crypto";
 import { TransferRequestSchema, TransferRequest } from "../schemas";
@@ -49,7 +50,7 @@ export async function makeTransfer(input: TransferRequest): Promise<Response<str
         tx = (await transferStore("/transactions", "POST", { ttl: 60 })).$id;
         const senderRaw = await transferStore(`${root}/${process.env.APPWRITE_BANK_ACCOUNT_COLLECTION}/rows/${sender.id}?transactionId=${tx}`);
         const delta = Number(senderRaw.simulationBalanceDeltaCents || 0);
-        if (Math.round(senderRaw.balance * 100) + delta < cents)
+        if (Math.round(calculateAccountBalance(Number(senderRaw.balance), delta) * 100) < cents)
             throw new DefaultError("Insufficient funds.");
         await transferStore(`${root}/${process.env.APPWRITE_BANK_ACCOUNT_COLLECTION}/rows/${sender.id}/simulationBalanceDeltaCents/decrement`, "PATCH", { value: cents, min: -Math.round(senderRaw.balance * 100), transactionId: tx });
         await transferStore(`${root}/${process.env.APPWRITE_BANK_ACCOUNT_COLLECTION}/rows/${receiver.id}/simulationBalanceDeltaCents/increment`, "PATCH", { value: cents, transactionId: tx });

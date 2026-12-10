@@ -1,3 +1,4 @@
+import { calculateAccountBalance } from "../lib/balance";
 import { BankConnection } from "@/modules/bankConnection/types";
 import { DefaultError } from "@/modules/core/errors";
 import { Models } from "node-appwrite";
@@ -18,7 +19,7 @@ export function mapToBankAccount<IOptions extends GetBankAccountsArgs["includeOp
   let normalizedDocument: Record<string, unknown> = {
     ...document,
     id: document.$id,
-    balance: Number(document.balance) + Number(document.simulationBalanceDeltaCents || 0) / 100,
+    balance: calculateAccountBalance(Number(document.balance), Number(document.simulationBalanceDeltaCents || 0)),
   };
 
 
