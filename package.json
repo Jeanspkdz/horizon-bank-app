@@ -9,7 +9,9 @@
     "lint": "next lint",
     "test": "node --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
-    "test:transfers:integration": "node --env-file=.env --test tests/transfer-flow.integration.cjs"
+    "test:transfers:integration": "node --env-file=.env --test tests/transfer-flow.integration.cjs",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "@fontsource/ibm-plex-serif": "^5.2.5",
@@ -59,6 +61,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.2.3",
     "jsdom": "^26.1.0",
+    "oxfmt": "^0.82.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
