@@ -13,19 +13,17 @@ import {
   SidebarRail,
 } from "./ui/sidebar";
 
-import { signOut } from "@/modules/auth/actions/auth";
 import { getUserInitials } from "@/modules/auth/lib/util";
 import {
   CircleDollarSign,
   Handshake,
   House,
-  LogOut,
   ScrollText
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Button } from "./ui/button";
+import { LogoutButton } from "./logout-button";
 
 const sidebarItems = [
   {
@@ -58,10 +56,6 @@ interface SidebarProps {
 export const Sidebar = ({ username, email }: SidebarProps) => {
   const pathname = usePathname();
   const isActive = (route: string) => pathname == route;
-
-  const handleSignOut = async () => {
-    await signOut();
-  };
 
   return (
     <nav>
@@ -109,13 +103,7 @@ export const Sidebar = ({ username, email }: SidebarProps) => {
               <span className="text-sm text-slate-600">{email}</span>
             </div>
 
-            <Button
-              variant={"ghost"}
-              className="cursor-pointer"
-              onClick={handleSignOut}
-            >
-              <LogOut />
-            </Button>
+            <LogoutButton />
           </div>
         </SidebarFooter>
 
