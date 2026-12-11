@@ -27,7 +27,7 @@ export const HomePanel = async () => {
           bankAccount: true,
         },
         pagOptions: {
-          limit: 7
+          limit: 10
         }
       });
     })),
