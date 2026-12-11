@@ -118,3 +118,18 @@ Set up optional columns and the private `local_transfers` table with `node --env
 To verify: transfer USD 5 from checking to savings, check both balances and histories, reload, and verify again after Plaid synchronization. Repeat the same request ID to verify idempotency; reject insufficient funds, a mismatched recipient, and a source account not owned by the signed-in user.
 
 The dashboard total sums the adjusted balances of the signed-in user's accounts in integer cents. Moving funds between their own accounts changes each account but preserves the total; sending to another user reduces it and receiving increases it. Imported transaction history is not added to the Plaid baseline again, avoiding double counting.
+
+## Transfer verification
+
+Run `pnpm test` for the unit, server-rendering and DOM interaction tests, and `pnpm run typecheck` for TypeScript checks. DOM tests exercise the real form controls, submission state, destination switching, retry keys and stale history responses.
+
+The opt-in integration test connects those real React components and transfer actions to the Appwrite database configured in `.env`. It supplies the signed-in user context in the test harness, so it does not validate browser login or the Next.js server-action transport. It verifies a USD 5 transfer, both persisted balances, debit/credit rows in the history component, and persistence after remounting. A compensating transfer restores the starting balances in `finally`; the paired test movements remain in history. Run only against a development database with two linked accounts and sufficient funds.
+
+In PowerShell:
+
+```powershell
+$env:RUN_TRANSFER_INTEGRATION = "1"
+pnpm run test:transfers:integration
+```
+
+Without the opt-in variable the integration test is skipped. These DOM checks do not replace manual visual review in a connected browser.
