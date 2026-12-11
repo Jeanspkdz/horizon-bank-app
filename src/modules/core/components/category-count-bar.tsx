@@ -49,7 +49,7 @@ const categoryCountBar = cva("flex gap-4 items-center px-5 py-4 rounded-2xl font
       loan_payments: ["bg-blue-300/15", "text-blue-600"],
       travel: ["bg-pink-300/15", "text-pink-600"],
       food_and_drink: ["bg-green-300/15", "text-green-600"],
-      other: ["bg-accent-foreground"],
+      other: ["bg-slate-100", "text-slate-700"],
      income: ["bg-yellow-300/15", "text-yellow-600"],
       transportation: ["bg-orange-300/15", "text-orange-600"],
     },
@@ -64,13 +64,13 @@ const categoryCountBar = cva("flex gap-4 items-center px-5 py-4 rounded-2xl font
   },
 });
 
-const categoryIcon = cva("rounded-full p-3 ", {
+const categoryIcon = cva("shrink-0 rounded-full p-3", {
   variants: {
     type: {
       loan_payments: ["bg-blue-400/25"],
       travel: ["bg-pink-400/25"],
       food_and_drink: ["bg-green-400/25"],
-      other: ["bg-accent-foreground/25"],
+      other: ["bg-slate-200"],
       income: ["bg-yellow-400/25"],
       transportation: ["bg-orange-400/25"],
     },
@@ -91,7 +91,7 @@ const categoryBar = cva("rounded-3xl overflow-hidden mt-2 h-2 [&>div]:h-full", {
       loan_payments: ["bg-blue-400/25 [&>div]:bg-blue-600"],
       travel: ["bg-pink-400/25 [&>div]:bg-pink-600"],
       food_and_drink: ["bg-green-400/25 [&>div]:bg-green-600"],
-      other: ["bg-accent-foreground/25, [&>div]:bg-accent-foreground"],
+      other: ["bg-slate-200 [&>div]:bg-slate-500"],
     income: ["bg-yellow-400/25 [&>div]:bg-yellow-600"],
       transportation: ["bg-orange-400/25 [&>div]:bg-orange-600"],
     },
@@ -122,22 +122,22 @@ export const CategoryCountBar = ({
   size = "medium",
   type = "other",
 }: CategoryProgressProps) => {
-  const label = categories[type]?.["label"] ?? 'Others';
-  const Icon = categories[type]?.["icon"] ?? Package;
+  const resolvedType = Object.hasOwn(categories, type) ? type : "other";
+  const { label, icon: Icon } = categories[resolvedType];
 
   return (
-    <article className={categoryCountBar({ size, type })}>
-      <div className={categoryIcon({ size, type })}>
+    <article className={categoryCountBar({ size, type: resolvedType })}>
+      <div className={categoryIcon({ size, type: resolvedType })}>
         <Icon width={30} height={30} />
       </div>
 
-      <div className="grow flex flex-col">
+      <div className="min-w-0 flex-1 flex flex-col">
         <div className="w-full flex justify-between">
           <p>{label}</p>
           <span>{amount}</span>
         </div>
 
-        <div className={categoryBar({ size, type })}>
+        <div className={categoryBar({ size, type: resolvedType })}>
           <div style={{ width: `${percentaje}%` }}></div>
         </div>
       </div>
