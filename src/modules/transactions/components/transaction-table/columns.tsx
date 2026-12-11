@@ -3,9 +3,8 @@ import { formatDate, formatMoney } from "@/modules/core/lib/format";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Transaction } from "../../types";
 import { Button } from "@/modules/core/components/ui/button";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowLeftRight, ArrowUpDown, Store } from "lucide-react";
 import Image from "next/image";
-import { Image as ImageIcon } from "lucide-react";
 import { cn } from "@/modules/core/lib/utils";
 
 const columnHelper = createColumnHelper<Transaction>();
@@ -28,8 +27,12 @@ export const defaultColumns = [
             height={48}
           />
         ) : (
-          <div className="rouded-full">
-            <ImageIcon width={48} height={48} className="rounded-full" />
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600" aria-hidden="true">
+            {info.row.original.source === "local" || info.row.original.category.toLowerCase().startsWith("transfer_") ? (
+              <ArrowLeftRight size={24} strokeWidth={1.75} />
+            ) : (
+              <Store size={24} strokeWidth={1.75} />
+            )}
           </div>
         )}
 
