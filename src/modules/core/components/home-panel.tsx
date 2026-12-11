@@ -2,7 +2,7 @@ import { getLoggedInUser } from "@/modules/auth/actions/auth";
 import { getBankAccountsByUser } from "@/modules/bankAccounts/actions";
 import { Heading } from "@/modules/core/components/heading";
 import { RightSidebar } from "@/modules/core/components/right-sidebar";
-import { getBankTransactionsByAccount } from "@/modules/transactions/actions";
+import { getBankTransactionsByAccount, getTransactionCategorySummary } from "@/modules/transactions/actions";
 import { TransactionsTab } from "./transactions-tab";
 import { DoughnutChart } from "./doughnut-chart";
 import { redirect } from "next/navigation";
@@ -19,8 +19,8 @@ export const HomePanel = async () => {
     userId: user.id,
   });
 
-  const transactions = await Promise.all(
-    bankAccounts.map(async (bankAccount) => {
+  const [transactions, categorySummary] = await Promise.all([
+    Promise.all(bankAccounts.map(async (bankAccount) => {
       return getBankTransactionsByAccount({
         bankAccountId: bankAccount.id,
         includeOptions: {
@@ -30,8 +30,9 @@ export const HomePanel = async () => {
           limit: 7
         }
       });
-    })
-  );
+    })),
+    getTransactionCategorySummary(),
+  ]);
   const transactionsFlatted = transactions.flat(1);
   
   return (
@@ -67,7 +68,7 @@ export const HomePanel = async () => {
           bankAccounts={bankAccounts}
           email={user!.email}
           username={`${user?.firstName} ${user?.lastName}`}
-          transactions={transactionsFlatted}
+          categorySummary={categorySummary}
         />
       </div>
     </div>

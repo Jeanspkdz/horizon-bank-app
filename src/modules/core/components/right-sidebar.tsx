@@ -7,38 +7,24 @@ import {
   AvatarImage,
 } from "@/modules/core/components/ui/avatar";
 
-import { Transaction } from "@/modules/transactions/types";
+import type { CategorySummary } from "@/modules/transactions/lib/category-summary";
 
-import { Category, CategoryCountBar } from "./category-count-bar";
+import { CategoryCountBar } from "./category-count-bar";
 import { CreditCard } from "./credit-card";
 
 interface RightSidebarProps {
   username: string;
   email: string;
   bankAccounts: BankAccount[];
-  transactions: Transaction[];
+  categorySummary: CategorySummary;
 }
 
 export const RightSidebar = ({
   username,
   email,
   bankAccounts,
-  transactions,
+  categorySummary,
 }: RightSidebarProps) => {
-  const transactionsByCategories = Object.groupBy(
-    transactions,
-    (transaction) => transaction.category
-  );
-  const topThreeCategories = Object.fromEntries(
-    Object.entries(transactionsByCategories)
-      .toSorted((a, b) => {
-        return (b[1]?.length || 0) - (a[1]?.length || 0);
-      })
-      .slice(0, 3)
-  ) as Record<Category, Transaction[]>;
-
-  const totalCategories = transactions.length
-
   return (
     <aside className="lg:flex lg:flex-col lg:w-[355px] lg:h-full border-l border-l-slate-400/30">
       <div className="h-32 bg-[url(/images/gradient-mesh.svg)] bg-cover" />
@@ -84,25 +70,14 @@ export const RightSidebar = ({
           </div>
 
           <div className="mt-15">
-            <h2 className="font-semibold text-xl mb-6">Top Categories</h2>
+            <h2 className="font-semibold text-xl mb-6">Transaction Categories</h2>
+            <p className="-mt-4 mb-6 text-sm text-slate-600">{categorySummary.total} transactions across all accounts</p>
 
             <div className="space-y-2.5">
-              {Object.entries(topThreeCategories).map(([key, val] ,index) => {
-                const amount = val.length
-                const percentaje = Math.round((amount / totalCategories) * 100)
-
-                console.log('CATEGORY', key.toLowerCase());
-                
-
-                return (
-                  <CategoryCountBar
-                    percentaje={percentaje}
-                    key={index}
-                    amount={amount}
-                    type={key.toLowerCase() as Category} 
-                  />
-                );
-              })}
+              {categorySummary.categories.map(({ category, count, percentage }) => (
+                <CategoryCountBar key={category} percentaje={percentage} amount={count} type={category} />
+              ))}
+              {categorySummary.total === 0 && <p className="text-sm text-slate-600">No transactions yet.</p>}
             </div>
           </div>
         </div>

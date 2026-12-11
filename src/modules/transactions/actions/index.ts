@@ -27,6 +27,7 @@ import {
   TransactionUpdateInput,
 } from "@/modules/transactions/types";
 import { ID, Query } from "node-appwrite";
+import { collectCategorySummary } from "../lib/category-summary";
 import { getLoggedInUser } from "@/modules/auth/actions/auth";
 import { TransactionsSyncRequest } from "plaid";
 import { mapToBankTransaction } from "../mappers";
@@ -317,4 +318,27 @@ export async function getBankTransactionsByAccount<
   });
 
   return bankTransactions;
+}
+
+/** Full-history aggregate, independent of the recent-transactions table limit. */
+export async function getTransactionCategorySummary() {
+  const session = await getLoggedInUser();
+  if (!session.success) return { total: 0, categories: [] };
+  const accounts = await getBankAccountsByUser({ userId: session.data.id });
+  if (!accounts.length) return { total: 0, categories: [] };
+  const { tableDB } = await createAdminClient();
+  return collectCategorySummary(async cursor => {
+    const { rows } = await tableDB.listRows({
+      databaseId: APPWRITE_DB,
+      tableId: APPWRITE_TRANSACTION_COLLECTION,
+      queries: [
+        Query.equal("bankAccountId", accounts.map(account => account.id)),
+        Query.select(["category"]),
+        Query.orderAsc("$id"),
+        Query.limit(100),
+        ...(cursor ? [Query.cursorAfter(cursor)] : []),
+      ],
+    });
+    return rows.map(row => ({ $id: row.$id, category: row.category }));
+  });
 }

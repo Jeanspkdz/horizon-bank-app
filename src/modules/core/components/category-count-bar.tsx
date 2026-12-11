@@ -111,7 +111,8 @@ type RequiredCategorySummaryVariant = {
   [K in keyof CategorySummaryVariant]: NonNullable<CategorySummaryVariant[K]>;
 };
 
-interface CategoryProgressProps extends RequiredCategorySummaryVariant {
+interface CategoryProgressProps extends Omit<RequiredCategorySummaryVariant, "type"> {
+  type?: string;
   amount: number;
   percentaje: number;
 }
@@ -122,8 +123,10 @@ export const CategoryCountBar = ({
   size = "medium",
   type = "other",
 }: CategoryProgressProps) => {
-  const resolvedType = Object.hasOwn(categories, type) ? type : "other";
-  const { label, icon: Icon } = categories[resolvedType];
+  const resolvedType: Category = Object.hasOwn(categories, type) ? type as Category : "other";
+  const Icon = categories[resolvedType].icon;
+  const label = Object.hasOwn(categories, type) ? categories[resolvedType].label :
+    type.split("_").map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
 
   return (
     <article className={categoryCountBar({ size, type: resolvedType })}>
