@@ -1,13 +1,13 @@
 interface FormHeaderProps {
-  title: string,
+  title: string
   message: string
 }
 
-export const FormHeader = ({title, message}: FormHeaderProps) => {
+export const FormHeader = ({ title, message }: FormHeaderProps) => {
   return (
     <header>
-      <h1 className="text-2xl lg:text-4xl font-semibold capitalize">{title}</h1>
-      <p className="text-slate-600 mt-1 text-sm lg:text-base">{message}</p>
+      <h1 className="text-2xl font-semibold capitalize lg:text-4xl">{title}</h1>
+      <p className="mt-1 text-sm text-slate-600 lg:text-base">{message}</p>
     </header>
-  );
-};
+  )
+}

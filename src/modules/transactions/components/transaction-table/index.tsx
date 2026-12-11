@@ -1,15 +1,4 @@
-"use client";
-import { Button } from "@/modules/core/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/modules/core/components/ui/table";
-import { cn } from "@/modules/core/lib/utils";
-import { Transaction } from "@/modules/transactions/types";
+'use client'
 import {
   flexRender,
   getCoreRowModel,
@@ -18,24 +7,35 @@ import {
   PaginationState,
   SortingState,
   useReactTable,
-} from "@tanstack/react-table";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState } from "react";
-import { defaultColumns } from "./columns";
+} from '@tanstack/react-table'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useState } from 'react'
+
+import { Button } from '@/modules/core/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/modules/core/components/ui/table'
+import { cn } from '@/modules/core/lib/utils'
+import { Transaction } from '@/modules/transactions/types'
+
+import { defaultColumns } from './columns'
 
 interface TransactionsTableProps {
-  data: Transaction[];
+  data: Transaction[]
   showFull?: boolean
 }
-export const TransactionsTable = ({ data, showFull = true}: TransactionsTableProps) => {
+export const TransactionsTable = ({ data, showFull = true }: TransactionsTableProps) => {
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 12,
-  });
+  })
 
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "datetime", desc: false },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'datetime', desc: false }])
 
   const table = useReactTable({
     data,
@@ -49,36 +49,35 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
     },
     onPaginationChange: setPagination,
     onSortingChange: setSorting,
-  });
+  })
 
   return (
     <div className="">
       <Table className="">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="border-b bg-muted/50">
+            <TableRow
+              key={headerGroup.id}
+              className="bg-muted/50 border-b"
+            >
               {headerGroup.headers.map((header) => {
-                
-                const columnsLength = headerGroup.headers.length || 1;
+                const columnsLength = headerGroup.headers.length || 1
                 const style = {
                   width: `${100 / columnsLength}%`,
-                };
+                }
 
                 return (
                   <TableHead
                     key={header.id}
-                    className="text-gray-500 font-medium min-w-[150px] py-3"
+                    className="min-w-[150px] py-3 font-medium text-gray-500"
                     style={style}
                     onClick={header.column.getToggleSortingHandler()}
                   >
                     {header.isPlaceholder
                       ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
-                );
+                )
               })}
             </TableRow>
           ))}
@@ -91,12 +90,15 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
                 key={row.id}
                 className={cn(
                   row.original.amount >= 0
-                    ? "bg-green-300/15 hover:bg-green-300/30"
-                    : "bg-red-300/15 hover:bg-red-300/30"
+                    ? 'bg-green-300/15 hover:bg-green-300/30'
+                    : 'bg-red-300/15 hover:bg-red-300/30',
                 )}
               >
                 {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className="max-w-[12ch] truncate">
+                  <TableCell
+                    key={cell.id}
+                    className="max-w-[12ch] truncate"
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -106,7 +108,7 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
             <TableRow>
               <TableCell
                 colSpan={defaultColumns.length}
-                className="text-center py-4"
+                className="py-4 text-center"
               >
                 No Transactions Found
               </TableCell>
@@ -116,12 +118,12 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
       </Table>
 
       {/* Pagination */}
-      {(table.getRowModel().rows.length > 0 && showFull) && (
+      {table.getRowModel().rows.length > 0 && showFull && (
         <div className="mt-6">
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between">
             <Button
               className="hover:cursor-pointer"
-              variant={"ghost"}
+              variant={'ghost'}
               disabled={!table.getCanPreviousPage()}
               onClick={table.previousPage}
             >
@@ -129,15 +131,11 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
               Prev
             </Button>
 
-            <span>
-              {`${
-                table.getState().pagination.pageIndex + 1
-              } / ${table.getPageCount()}`}
-            </span>
+            <span>{`${table.getState().pagination.pageIndex + 1} / ${table.getPageCount()}`}</span>
 
             <Button
               className="hover:cursor-pointer"
-              variant={"ghost"}
+              variant={'ghost'}
               disabled={!table.getCanNextPage()}
               onClick={table.nextPage}
             >
@@ -148,5 +146,5 @@ export const TransactionsTable = ({ data, showFull = true}: TransactionsTablePro
         </div>
       )}
     </div>
-  );
-};
+  )
+}

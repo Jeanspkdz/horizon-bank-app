@@ -1,11 +1,12 @@
-import { Heading } from "@/modules/core/components/heading";
-import { Skeleton } from "@/modules/core/components/ui/skeleton";
-import React from "react";
+import React from 'react'
+
+import { Heading } from '@/modules/core/components/heading'
+import { Skeleton } from '@/modules/core/components/ui/skeleton'
 
 export const TransactionPanelSkeleton = () => {
   return (
     <div className="p-5">
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div>
           <Heading
             type="default"
@@ -18,9 +19,9 @@ export const TransactionPanelSkeleton = () => {
       </div>
 
       <div className="mt-5">
-        <Skeleton className="h-24 w-full mb-5" />
+        <Skeleton className="mb-5 h-24 w-full" />
 
-        <Skeleton className="h-5 w-48 mb-3" />
+        <Skeleton className="mb-3 h-5 w-48" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-full" />
@@ -28,5 +29,5 @@ export const TransactionPanelSkeleton = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

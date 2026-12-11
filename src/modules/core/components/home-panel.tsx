@@ -1,40 +1,47 @@
-import { getLoggedInUser } from "@/modules/auth/actions/auth";
-import { getBankAccountsByUser } from "@/modules/bankAccounts/actions";
-import { Heading } from "@/modules/core/components/heading";
-import { RightSidebar } from "@/modules/core/components/right-sidebar";
-import { getBankTransactionsByAccount, getTransactionCategorySummary } from "@/modules/transactions/actions";
-import { TransactionsTab } from "./transactions-tab";
-import { DoughnutChart } from "./doughnut-chart";
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation'
+
+import { getLoggedInUser } from '@/modules/auth/actions/auth'
+import { getBankAccountsByUser } from '@/modules/bankAccounts/actions'
+import { Heading } from '@/modules/core/components/heading'
+import { RightSidebar } from '@/modules/core/components/right-sidebar'
+import {
+  getBankTransactionsByAccount,
+  getTransactionCategorySummary,
+} from '@/modules/transactions/actions'
+
+import { DoughnutChart } from './doughnut-chart'
+import { TransactionsTab } from './transactions-tab'
 
 export const HomePanel = async () => {
-  const response = await getLoggedInUser();
+  const response = await getLoggedInUser()
 
   if (!response.success) {
-    redirect("/sign-in");
+    redirect('/sign-in')
   }
-  const user = response.data;
+  const user = response.data
 
   const bankAccounts = await getBankAccountsByUser({
     userId: user.id,
-  });
+  })
 
   const [transactions, categorySummary] = await Promise.all([
-    Promise.all(bankAccounts.map(async (bankAccount) => {
-      return getBankTransactionsByAccount({
-        bankAccountId: bankAccount.id,
-        includeOptions: {
-          bankAccount: true,
-        },
-        pagOptions: {
-          limit: 10
-        }
-      });
-    })),
+    Promise.all(
+      bankAccounts.map(async (bankAccount) => {
+        return getBankTransactionsByAccount({
+          bankAccountId: bankAccount.id,
+          includeOptions: {
+            bankAccount: true,
+          },
+          pagOptions: {
+            limit: 10,
+          },
+        })
+      }),
+    ),
     getTransactionCategorySummary(),
-  ]);
-  const transactionsFlatted = transactions.flat(1);
-  
+  ])
+  const transactionsFlatted = transactions.flat(1)
+
   return (
     <div className="flex">
       <div className="w-full p-5">
@@ -47,13 +54,15 @@ export const HomePanel = async () => {
           />
         </div>
 
-        {<div>
-          <DoughnutChart
-            data={bankAccounts}
-            dataKey={"balance"}
-            nameKey={"name"}
-          />
-        </div> }
+        {
+          <div>
+            <DoughnutChart
+              data={bankAccounts}
+              dataKey={'balance'}
+              nameKey={'name'}
+            />
+          </div>
+        }
 
         <div className="mt-8 max-w-full">
           <TransactionsTab
@@ -72,5 +81,5 @@ export const HomePanel = async () => {
         />
       </div>
     </div>
-  );
-};
+  )
+}

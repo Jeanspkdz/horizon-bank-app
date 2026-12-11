@@ -1,52 +1,55 @@
-import { calculateAccountBalance } from "../lib/balance";
-import { BankConnection } from "@/modules/bankConnection/types";
-import { DefaultError } from "@/modules/core/errors";
-import { Models } from "node-appwrite";
-import { z } from "zod";
+import { Models } from 'node-appwrite'
+import { z } from 'zod'
+
 import {
   BankAccount,
   BankAccountWithInclude,
-  GetBankAccountsArgs
-} from "@/modules/bankAccounts/types";
+  GetBankAccountsArgs,
+} from '@/modules/bankAccounts/types'
+import { BankConnection } from '@/modules/bankConnection/types'
+import { DefaultError } from '@/modules/core/errors'
 
-export function mapToBankAccount<IOptions extends GetBankAccountsArgs["includeOptions"]>(
+import { calculateAccountBalance } from '../lib/balance'
+
+export function mapToBankAccount<IOptions extends GetBankAccountsArgs['includeOptions']>(
   document: Models.DefaultRow & Record<string, unknown>,
-  include?: IOptions
-) : BankAccountWithInclude<IOptions>{
-
-  let schema = BankAccount;
+  include?: IOptions,
+): BankAccountWithInclude<IOptions> {
+  let schema = BankAccount
 
   let normalizedDocument: Record<string, unknown> = {
     ...document,
     id: document.$id,
-    balance: calculateAccountBalance(Number(document.balance), Number(document.simulationBalanceDeltaCents || 0)),
-  };
-
+    balance: calculateAccountBalance(
+      Number(document.balance),
+      Number(document.simulationBalanceDeltaCents || 0),
+    ),
+  }
 
   if (include?.bankConnection) {
     schema = schema.extend({
       bankConnectionId: z.string(),
       bankConnection: BankConnection,
-    });
+    })
 
-    const bankConnectionId = (normalizedDocument.bankConnectionId as Record<string, unknown>).$id 
+    const bankConnectionId = (normalizedDocument.bankConnectionId as Record<string, unknown>).$id
     const bankConnection = normalizedDocument.bankConnectionId as Record<string, unknown>
-    bankConnection["id"] = bankConnection.$id
+    bankConnection['id'] = bankConnection.$id
 
     normalizedDocument = {
       ...normalizedDocument,
       bankConnection: bankConnection,
       bankConnectionId: bankConnectionId,
-    };
+    }
   }
 
-  const parsed = schema.safeParse(normalizedDocument);
+  const parsed = schema.safeParse(normalizedDocument)
 
   if (!parsed.success) {
-    console.log(parsed.error.format());
-    
-    throw new DefaultError("Failed to parse BankAccount");
+    console.log(parsed.error.format())
+
+    throw new DefaultError('Failed to parse BankAccount')
   }
 
-  return parsed.data as BankAccountWithInclude<IOptions> ;
+  return parsed.data as BankAccountWithInclude<IOptions>
 }

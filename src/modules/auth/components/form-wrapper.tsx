@@ -1,14 +1,16 @@
-import { Logo } from "@/modules/core/components/logo";
-import { FormHeader } from "./form-header";
-import Link from "next/link";
+import Link from 'next/link'
+
+import { Logo } from '@/modules/core/components/logo'
+
+import { FormHeader } from './form-header'
 
 interface FormWrapper {
-  title: string;
-  message: string;
-  altQuestionText: string;
-  altActionText: string;
-  altActionLink: string;
-  children: React.ReactNode;
+  title: string
+  message: string
+  altQuestionText: string
+  altActionText: string
+  altActionLink: string
+  children: React.ReactNode
 }
 
 const FormWrapper = ({
@@ -22,20 +24,23 @@ const FormWrapper = ({
   return (
     <div>
       <Logo className="mb-6" />
-      <FormHeader title={title} message={message} />
+      <FormHeader
+        title={title}
+        message={message}
+      />
 
       <div className="mt-8 mb-9">{children}</div>
 
       <Link
-        className="hover:underline text-sm text-slate-500 text-center block"
+        className="block text-center text-sm text-slate-500 hover:underline"
         href={altActionLink}
       >
         {altQuestionText}
-        {"  "}
-        <span className="text-blue-600 font-medium">{altActionText}</span>
+        {'  '}
+        <span className="font-medium text-blue-600">{altActionText}</span>
       </Link>
     </div>
-  );
-};
+  )
+}
 
-export default FormWrapper;
+export default FormWrapper

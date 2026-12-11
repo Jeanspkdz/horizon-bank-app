@@ -1,18 +1,19 @@
-import { getLoggedInUser } from "@/modules/auth/actions/auth";
-import { UserBankAccountsList } from "@/modules/bankAccounts/components/bank-account-list";
-import { UserBankAccountListSkeleton } from "@/modules/bankAccounts/components/bank-account-list-skeleton";
-import { Heading } from "@/modules/core/components/heading";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
+
+import { getLoggedInUser } from '@/modules/auth/actions/auth'
+import { UserBankAccountsList } from '@/modules/bankAccounts/components/bank-account-list'
+import { UserBankAccountListSkeleton } from '@/modules/bankAccounts/components/bank-account-list-skeleton'
+import { Heading } from '@/modules/core/components/heading'
 
 async function MyBanksPage() {
-  const userResponse = await getLoggedInUser();
+  const userResponse = await getLoggedInUser()
 
   if (!userResponse.success) {
-    redirect("/sign-in");
+    redirect('/sign-in')
   }
 
-  const user = userResponse.data;
+  const user = userResponse.data
 
   return (
     <div className="p-5">
@@ -22,7 +23,7 @@ async function MyBanksPage() {
         subtitle="Effortlessly manage your Banking Actvities"
       />
 
-      <div className="mt-10 h-full @container">
+      <div className="@container mt-10 h-full">
         <h2 className="font-bold">Your Cards</h2>
 
         <div className="mt-6">
@@ -35,7 +36,7 @@ async function MyBanksPage() {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default MyBanksPage;
+export default MyBanksPage

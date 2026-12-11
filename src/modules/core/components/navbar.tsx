@@ -1,26 +1,30 @@
-"use client";
+'use client'
 
-import Image from "next/image";
-import { useSidebar } from "./ui/sidebar";
-import { Menu } from "lucide-react";
+import { Menu } from 'lucide-react'
+import Image from 'next/image'
+
+import { useSidebar } from './ui/sidebar'
 
 export const Navbar = () => {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar } = useSidebar()
 
   return (
-    <header className="block md:hidden bg-white z-10 sticky self-start top-0 left-0 w-full py-4 px-5 shadow-md">
-      <nav className="flex justify-between items-center">
+    <header className="sticky top-0 left-0 z-10 block w-full self-start bg-white px-5 py-4 shadow-md md:hidden">
+      <nav className="flex items-center justify-between">
         <Image
-          src={"/images/logo.svg"}
+          src={'/images/logo.svg'}
           alt="Horizon Logo"
           width={30}
           height={30}
         />
 
-        <button onClick={() => toggleSidebar()} className="cursor-pointer">
+        <button
+          onClick={() => toggleSidebar()}
+          className="cursor-pointer"
+        >
           <Menu />
         </button>
       </nav>
     </header>
-  );
-};
+  )
+}

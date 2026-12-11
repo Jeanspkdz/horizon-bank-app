@@ -1,9 +1,15 @@
-"use client";
+'use client'
 
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import FormWrapper from "@/modules/auth/components/form-wrapper";
-import { SignInSchema } from "@/modules/auth/schemas";
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+
+import { signIn } from '@/modules/auth/actions/auth'
+import FormWrapper from '@/modules/auth/components/form-wrapper'
+import { SignInSchema } from '@/modules/auth/schemas'
+import { Button } from '@/modules/core/components/ui/button'
 import {
   Form,
   FormControl,
@@ -11,40 +17,35 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/modules/core/components/ui/form";
-import { Input } from "@/modules/core/components/ui/input";
-import { Button } from "@/modules/core/components/ui/button";
-import { signIn } from "@/modules/auth/actions/auth";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Loader } from "lucide-react";
+} from '@/modules/core/components/ui/form'
+import { Input } from '@/modules/core/components/ui/input'
 
 function SignInPage() {
-  const router = useRouter();
+  const router = useRouter()
   const form = useForm<SignInSchema>({
     resolver: zodResolver(SignInSchema),
     defaultValues: {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
     },
-  });
+  })
 
   const onSubmit = async (values: SignInSchema) => {
-    const response = await signIn(values);
+    const response = await signIn(values)
 
     if (response.success) {
-      toast.success("Sign In Successful");
-      router.push("/");
-      return;
+      toast.success('Sign In Successful')
+      router.push('/')
+      return
     }
 
-    toast.error(response.error.message);
-  };
+    toast.error(response.error.message)
+  }
 
   const autocompleteDemoCredentials = () => {
-    form.setValue("email", "correo4@correo.com", { shouldValidate: true });
-    form.setValue("password", "1q2w3e4r", { shouldValidate: true });
-  };
+    form.setValue('email', 'correo4@correo.com', { shouldValidate: true })
+    form.setValue('password', '1q2w3e4r', { shouldValidate: true })
+  }
 
   return (
     <section className="max-w-10/12 md:max-w-[420px]">
@@ -100,13 +101,9 @@ function SignInPage() {
             <Button
               disabled={form.formState.isSubmitting}
               type="submit"
-              className="text-white bg-blue-500 capitalize hover:bg-blue-600 cursor-pointer transition-colors"
+              className="cursor-pointer bg-blue-500 text-white capitalize transition-colors hover:bg-blue-600"
             >
-              {form.formState.isSubmitting ? (
-                <Loader className="animate-spin" />
-              ) : (
-                "Sign In"
-              )}
+              {form.formState.isSubmitting ? <Loader className="animate-spin" /> : 'Sign In'}
             </Button>
 
             <Button
@@ -122,7 +119,7 @@ function SignInPage() {
         </Form>
       </FormWrapper>
     </section>
-  );
+  )
 }
 
-export default SignInPage;
+export default SignInPage

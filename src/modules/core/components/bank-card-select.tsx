@@ -1,4 +1,6 @@
-import { BankAccount } from "@/modules/bankAccounts/types";
+import { CreditCard } from 'lucide-react'
+
+import { BankAccount } from '@/modules/bankAccounts/types'
 import {
   Select,
   SelectContent,
@@ -8,22 +10,27 @@ import {
   SelectTrigger,
   SelectValue,
   SelectItemText,
-} from "@/modules/core/components/ui/select";
-import { formatMoney } from "@/modules/core/lib/format";
-import { CreditCard } from "lucide-react";
+} from '@/modules/core/components/ui/select'
+import { formatMoney } from '@/modules/core/lib/format'
 
 interface BankCardSelectProps {
-  value: string;
-  onValueChange: (value: string) => void;
-  bankAccounts: BankAccount[];
+  value: string
+  onValueChange: (value: string) => void
+  bankAccounts: BankAccount[]
 }
 
-export const BankCardSelect = ({bankAccounts, value, onValueChange}: BankCardSelectProps) => {
+export const BankCardSelect = ({ bankAccounts, value, onValueChange }: BankCardSelectProps) => {
   return (
-    <Select value={value} onValueChange={onValueChange}>
+    <Select
+      value={value}
+      onValueChange={onValueChange}
+    >
       <SelectTrigger className="min-w-[190px]">
         <CreditCard className="h-4 w-4 text-blue-500" />
-        <SelectValue placeholder="Choose a bank" className="font-bold" />
+        <SelectValue
+          placeholder="Choose a bank"
+          className="font-bold"
+        />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
@@ -37,7 +44,7 @@ export const BankCardSelect = ({bankAccounts, value, onValueChange}: BankCardSel
               <div className="font-semibold">
                 <SelectItemText>{bankAccount.name}</SelectItemText>
                 <span className="block text-xs text-blue-400">
-                  {formatMoney(bankAccount.balance, "USD")}
+                  {formatMoney(bankAccount.balance, 'USD')}
                 </span>
               </div>
             </SelectItem>
@@ -45,5 +52,5 @@ export const BankCardSelect = ({bankAccounts, value, onValueChange}: BankCardSel
         </SelectGroup>
       </SelectContent>
     </Select>
-  );
-};
+  )
+}

@@ -57,14 +57,14 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 The application reads these values from `.env`:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_APPWRITE_ENDPOINT` | Appwrite API endpoint |
-| `NEXT_PUBLIC_APPWRITE_PROJECT` | Appwrite project ID |
-| `NEXT_APPWRITE_KEY` | Appwrite server API key |
-| `PLAID_CLIENT_ID` | Plaid client ID |
-| `PLAID_SECRET` | Plaid secret |
-| `SENTRY_AUTH_TOKEN` | Optional token used for Sentry build integration |
+| Variable                        | Purpose                                          |
+| ------------------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_APPWRITE_ENDPOINT` | Appwrite API endpoint                            |
+| `NEXT_PUBLIC_APPWRITE_PROJECT`  | Appwrite project ID                              |
+| `NEXT_APPWRITE_KEY`             | Appwrite server API key                          |
+| `PLAID_CLIENT_ID`               | Plaid client ID                                  |
+| `PLAID_SECRET`                  | Plaid secret                                     |
+| `SENTRY_AUTH_TOKEN`             | Optional token used for Sentry build integration |
 
 Configure the corresponding Appwrite database, collections, Plaid environment, and Dwolla settings before testing live bank linking or transfers. Keep all server-only credentials private.
 

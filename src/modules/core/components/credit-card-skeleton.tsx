@@ -1,16 +1,16 @@
-import { cn } from "../lib/utils";
-import { Skeleton } from "./ui/skeleton";
+import { cn } from '../lib/utils'
+import { Skeleton } from './ui/skeleton'
 
 export const CreditCardSkeleton = ({ className }: { className?: string }) => {
   return (
     <article
       className={cn(
-        "flex aspect-[32/19] min-h-[190px] w-full max-w-[320px] rounded-xl overflow-hidden relative z-[5]",
-        className
+        'flex aspect-[32/19] min-h-[190px] w-full max-w-[320px] rounded-xl overflow-hidden relative z-[5]',
+        className,
       )}
     >
       {/* Left side (main content) */}
-      <div className="flex-9/12 bg-gray-100 dark:bg-gray-800 flex flex-col justify-between p-5">
+      <div className="flex flex-9/12 flex-col justify-between bg-gray-100 p-5 dark:bg-gray-800">
         <div className="space-y-3">
           <Skeleton className="h-6 w-3/4 bg-gray-200" />
           <Skeleton className="h-8 w-full bg-gray-200" />
@@ -23,18 +23,18 @@ export const CreditCardSkeleton = ({ className }: { className?: string }) => {
           </div>
           <div className="space-y-2">
             <Skeleton className="h-4 w-full bg-gray-200" />
-            <Skeleton className="h-4 w-1/3 ml-auto bg-gray-200" />
+            <Skeleton className="ml-auto h-4 w-1/3 bg-gray-200" />
           </div>
         </div>
       </div>
 
       {/* Right side (logos) */}
-      <div className="relative flex-3/12 flex flex-col justify-between bg-gray-100 dark:bg-gray-700 p-5">
+      <div className="relative flex flex-3/12 flex-col justify-between bg-gray-100 p-5 dark:bg-gray-700">
         <Skeleton className="h-6 w-6 self-end" />
         <Skeleton className="h-8 w-12" />
 
         <div className="absolute inset-0 h-full bg-gray-200/30 dark:bg-gray-600/20" />
       </div>
     </article>
-  );
-};
+  )
+}

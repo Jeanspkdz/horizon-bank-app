@@ -1,22 +1,17 @@
-export function formatMoney(
-  money: number,
-  currency: string,
-  locale: string = "en-US"
-) {
+export function formatMoney(money: number, currency: string, locale: string = 'en-US') {
   const formatter = new Intl.NumberFormat(locale, {
-    style: "currency",
+    style: 'currency',
     currency,
-  });
+  })
 
-  return formatter.format(money);
+  return formatter.format(money)
 }
 
-export function formatDate(date: string, locale: string = "en-US"){
-
+export function formatDate(date: string, locale: string = 'en-US') {
   const formatter = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "long",
-    day: "2-digit",
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit',
   })
 
   return formatter.format(new Date(date))

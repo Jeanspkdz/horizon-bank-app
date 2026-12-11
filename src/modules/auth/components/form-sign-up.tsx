@@ -1,7 +1,12 @@
-import { signUp } from "@/modules/auth/actions/auth";
-import FormWrapper from "@/modules/auth/components/form-wrapper";
-import { SignUpSchema } from "@/modules/auth/schemas";
-import { Button } from "@/modules/core/components/ui/button";
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+
+import { signUp } from '@/modules/auth/actions/auth'
+import FormWrapper from '@/modules/auth/components/form-wrapper'
+import { SignUpSchema } from '@/modules/auth/schemas'
+import { Button } from '@/modules/core/components/ui/button'
 import {
   Form,
   FormControl,
@@ -9,46 +14,42 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/modules/core/components/ui/form";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { Input } from "@/modules/core/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from '@/modules/core/components/ui/form'
+import { Input } from '@/modules/core/components/ui/input'
 
-import { Loader } from "lucide-react";
-import { User } from "../types";
+import { User } from '../types'
 
 interface FormSignUpProps {
-  updateUser: (user: User) => void;
+  updateUser: (user: User) => void
 }
 
 export const FormSignUp = ({ updateUser }: FormSignUpProps) => {
   const form = useForm<SignUpSchema>({
     resolver: zodResolver(SignUpSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
-      address: "",
-      city:"",
-      state: "",
-      postalCode: "",
-      dateOfBirth: "",
-      ssn: "",
-      email: "",
-      password: "",
+      firstName: '',
+      lastName: '',
+      address: '',
+      city: '',
+      state: '',
+      postalCode: '',
+      dateOfBirth: '',
+      ssn: '',
+      email: '',
+      password: '',
     },
-  });
+  })
 
   const onSubmit = async (values: SignUpSchema) => {
-    const response = await signUp(values);
+    const response = await signUp(values)
 
     if (response.success) {
-      toast.success("Sign Up Successful");
-      updateUser(response.data);
-      return;
+      toast.success('Sign Up Successful')
+      updateUser(response.data)
+      return
     }
-    toast.error(response.error.message);
-  };
+    toast.error(response.error.message)
+  }
 
   return (
     <FormWrapper
@@ -60,7 +61,7 @@ export const FormSignUp = ({ updateUser }: FormSignUpProps) => {
     >
       <Form {...form}>
         <form
-          className="flex flex-col gap-y-8 "
+          className="flex flex-col gap-y-8"
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex gap-4">
@@ -253,18 +254,18 @@ export const FormSignUp = ({ updateUser }: FormSignUpProps) => {
           <Button
             disabled={form.formState.isSubmitting}
             type="submit"
-            variant={"primary"}
+            variant={'primary'}
           >
             {form.formState.isSubmitting ? (
               <>
                 <Loader className="animate-spin" />
               </>
             ) : (
-              "Sign Up"
+              'Sign Up'
             )}
           </Button>
         </form>
       </Form>
     </FormWrapper>
-  );
-};
+  )
+}

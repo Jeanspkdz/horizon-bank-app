@@ -1,15 +1,16 @@
-import Image from "next/image";
-import { formatMoney } from "../lib/format";
-import { cn } from "../lib/utils";
-import { CopyToClipboardButton } from "./copy-to-clipboard";
+import Image from 'next/image'
+
+import { formatMoney } from '../lib/format'
+import { cn } from '../lib/utils'
+import { CopyToClipboardButton } from './copy-to-clipboard'
 
 interface CreditCardProps {
-  username: string;
-  balance: number | string;
-  name: string;
-  currency: string;
-  shareableId?: string;
-  className?: string;
+  username: string
+  balance: number | string
+  name: string
+  currency: string
+  shareableId?: string
+  className?: string
 }
 
 export const CreditCard = ({
@@ -21,15 +22,13 @@ export const CreditCard = ({
   className,
 }: CreditCardProps) => {
   return (
-    <article className={cn("aspect-[32/19] w-full max-w-[320px] z-[5]", className)}>
-      <div className=" min-h-[190px] flex relative rounded-xl overflow-hidden">
-        <div className="flex-9/12 bg-linear-to-r from-[#0179FE]  to-[#4893FF] flex flex-col justify-between text-white font-semibold p-5">
+    <article className={cn('aspect-[32/19] w-full max-w-[320px] z-[5]', className)}>
+      <div className="relative flex min-h-[190px] overflow-hidden rounded-xl">
+        <div className="flex flex-9/12 flex-col justify-between bg-linear-to-r from-[#0179FE] to-[#4893FF] p-5 font-semibold text-white">
           <div className="font-bold">
             <span className="block">{name}</span>
             <span className="font-ibm-plex-serif">
-              {typeof balance == "number"
-                ? `${formatMoney(balance, currency)}`
-                : balance}
+              {typeof balance == 'number' ? `${formatMoney(balance, currency)}` : balance}
             </span>
           </div>
 
@@ -44,7 +43,7 @@ export const CreditCard = ({
           </div>
         </div>
 
-        <div className="relative flex-3/12 flex flex-col justify-between bg-linear-to-r from-[#0179FE] to-[#4893FF] p-5">
+        <div className="relative flex flex-3/12 flex-col justify-between bg-linear-to-r from-[#0179FE] to-[#4893FF] p-5">
           <Image
             src="/images/Paypass.svg"
             width={20}
@@ -60,7 +59,7 @@ export const CreditCard = ({
           />
 
           <Image
-            src={"/images/Lines.svg"}
+            src={'/images/Lines.svg'}
             width={316}
             height={190}
             alt="lines"
@@ -70,11 +69,11 @@ export const CreditCard = ({
       </div>
 
       {shareableId && (
-        <div className="mt-2 bg-gray-200/40 py-1.5 px-3 text-xs flex justify-between items-center rounded-xl">
-          <span className="truncate max-w-[30ch]">{shareableId}</span>
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-gray-200/40 px-3 py-1.5 text-xs">
+          <span className="max-w-[30ch] truncate">{shareableId}</span>
           <CopyToClipboardButton text={shareableId} />
         </div>
       )}
     </article>
-  );
-};
+  )
+}

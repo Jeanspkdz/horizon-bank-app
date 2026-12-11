@@ -1,22 +1,28 @@
-"use client"
-import { BankAccount } from "@/modules/bankAccounts/types"
-import { use } from "react"
-import { BankCardSelect } from "./bank-card-select"
+'use client'
+import { use } from 'react'
+
+import { BankAccount } from '@/modules/bankAccounts/types'
+
+import { BankCardSelect } from './bank-card-select'
 
 interface AsyncBankCardSelectProps {
   bankAccontsPromise: Promise<BankAccount[]>
-  value: string,
+  value: string
   onValueChange: () => void
 }
 
-export const AsyncBankCardSelect = ({bankAccontsPromise, value, onValueChange}: AsyncBankCardSelectProps) => {
+export const AsyncBankCardSelect = ({
+  bankAccontsPromise,
+  value,
+  onValueChange,
+}: AsyncBankCardSelectProps) => {
   const bankAccounts = use(bankAccontsPromise)
 
   return (
     <BankCardSelect
-        bankAccounts={bankAccounts}
-        value={value}
-        onValueChange={onValueChange}
+      bankAccounts={bankAccounts}
+      value={value}
+      onValueChange={onValueChange}
     />
   )
 }

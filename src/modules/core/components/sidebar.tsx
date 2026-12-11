@@ -1,6 +1,14 @@
-"use client";
+'use client'
 
-import Link from "next/link";
+import { CircleDollarSign, Handshake, House, ScrollText } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+import { getUserInitials } from '@/modules/auth/lib/util'
+
+import { Logo } from './logo'
+import { LogoutButton } from './logout-button'
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
   Sidebar as ShadCnSidebar,
   SidebarContent,
@@ -11,51 +19,39 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-} from "./ui/sidebar";
-
-import { getUserInitials } from "@/modules/auth/lib/util";
-import {
-  CircleDollarSign,
-  Handshake,
-  House,
-  ScrollText
-} from "lucide-react";
-import { usePathname } from "next/navigation";
-import { Logo } from "./logo";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { LogoutButton } from "./logout-button";
+} from './ui/sidebar'
 
 const sidebarItems = [
   {
     icon: House,
-    route: "/",
-    label: "Home",
+    route: '/',
+    label: 'Home',
   },
   {
     icon: CircleDollarSign,
-    route: "/my-banks",
-    label: "My Banks",
+    route: '/my-banks',
+    label: 'My Banks',
   },
   {
     icon: ScrollText,
-    route: "/transaction-history",
-    label: "Transaction History",
+    route: '/transaction-history',
+    label: 'Transaction History',
   },
   {
     icon: Handshake,
-    route: "/payment-transfer",
-    label: "Transfer Funds",
+    route: '/payment-transfer',
+    label: 'Transfer Funds',
   },
-];
+]
 
 interface SidebarProps {
-  username: string;
-  email: string;
+  username: string
+  email: string
 }
 
 export const Sidebar = ({ username, email }: SidebarProps) => {
-  const pathname = usePathname();
-  const isActive = (route: string) => pathname == route;
+  const pathname = usePathname()
+  const isActive = (route: string) => pathname == route
 
   return (
     <nav>
@@ -72,15 +68,15 @@ export const Sidebar = ({ username, email }: SidebarProps) => {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(route)}
-                    className="h-auto pl-5 py-3 flex items-center"
+                    className="flex h-auto items-center py-3 pl-5"
                   >
                     <Link
                       href={route}
-                      className="hover:bg-blue-500! hover:text-white! active:bg-blue-600! active:text-white! group/menu-button data-[active=true]:bg-blue-600! data-[active=true]:text-white! transition-colors "
+                      className="group/menu-button transition-colors hover:bg-blue-500! hover:text-white! active:bg-blue-600! active:text-white! data-[active=true]:bg-blue-600! data-[active=true]:text-white!"
                     >
                       <Icon
                         size={24}
-                        className="text-gray-500 group-hover/menu-button:text-white group-data-[active=true]/menu-button:text-white transition-colors"
+                        className="text-gray-500 transition-colors group-hover/menu-button:text-white group-data-[active=true]/menu-button:text-white"
                       />
                       <span className="font-semibold">{label}</span>
                     </Link>
@@ -92,8 +88,8 @@ export const Sidebar = ({ username, email }: SidebarProps) => {
         </SidebarContent>
 
         <SidebarFooter className="bg-white">
-          <div className="p-3 flex items-center justify-between">
-            <Avatar className="w-10 h-10">
+          <div className="flex items-center justify-between p-3">
+            <Avatar className="h-10 w-10">
               <AvatarFallback>{getUserInitials(username)}</AvatarFallback>
               <AvatarImage />
             </Avatar>
@@ -110,5 +106,5 @@ export const Sidebar = ({ username, email }: SidebarProps) => {
         <SidebarRail />
       </ShadCnSidebar>
     </nav>
-  );
-};
+  )
+}
