@@ -73,7 +73,7 @@ export const RightSidebar = ({
             <h2 className="font-semibold text-xl mb-6">Transaction Categories</h2>
             <p className="-mt-4 mb-6 text-sm text-slate-600">{categorySummary.total} transactions across all accounts</p>
 
-            <div className="space-y-2.5">
+            <div className="max-h-[470px] space-y-2.5 overflow-y-auto overscroll-contain pr-2" role="region" aria-label="Transaction categories" tabIndex={0}>
               {categorySummary.categories.map(({ category, count, percentage }) => (
                 <CategoryCountBar key={category} percentaje={percentage} amount={count} type={category} />
               ))}
